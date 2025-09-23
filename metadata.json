@@ -1,0 +1,8 @@
+{
+  "name": "AI Interviewer",
+  "description": "An interactive AI-powered interviewer to practice your skills. The AI will ask you a series of questions for a Senior Frontend React Engineer role and provide feedback at the end.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ]
+}
