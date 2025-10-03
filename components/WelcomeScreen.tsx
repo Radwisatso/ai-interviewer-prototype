@@ -13,17 +13,17 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, isLoading }) => 
         <div className="inline-block p-4 bg-gray-800 rounded-full mb-6">
             <RobotIcon className="w-12 h-12 text-blue-400" />
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">AI Interviewer</h1>
+        <h1 className="text-4xl md:text-5xl font-bold mb-4">Pewawancara AI</h1>
         <p className="text-lg text-gray-400 mb-8">
-          Welcome! You're about to start a technical interview for a Senior Frontend React Engineer role.
-          The AI will ask you 5 questions. Do your best to provide clear and concise answers.
+          Selamat datang! Anda akan memulai wawancara teknis untuk peran Senior Frontend React Engineer.
+          AI akan mengajukan 5 pertanyaan. Lakukan yang terbaik untuk memberikan jawaban yang jelas dan ringkas.
         </p>
         <button
           onClick={onStart}
           disabled={isLoading}
           className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg text-lg transition-transform transform hover:scale-105"
         >
-          {isLoading ? 'Starting...' : 'Start Interview'}
+          {isLoading ? 'Memulai...' : 'Mulai Wawancara'}
         </button>
       </div>
     </div>

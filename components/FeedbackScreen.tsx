@@ -25,7 +25,7 @@ const FeedbackScreen: React.FC<FeedbackScreenProps> = ({ feedback, onRestart }) 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white p-4 sm:p-6 md:p-8">
             <div className="w-full max-w-4xl bg-gray-800 rounded-lg shadow-xl p-6 sm:p-8">
-                <h1 className="text-3xl sm:text-4xl font-bold mb-6 text-center text-blue-400">Interview Feedback</h1>
+                <h1 className="text-3xl sm:text-4xl font-bold mb-6 text-center text-blue-400">Umpan Balik Wawancara</h1>
                 <div className="prose prose-invert max-w-none text-gray-300 space-y-4">
                     {paragraphs.map((p, i) => {
                         const isList = p.trim().startsWith('* ') || p.trim().startsWith('- ');
@@ -41,7 +41,7 @@ const FeedbackScreen: React.FC<FeedbackScreenProps> = ({ feedback, onRestart }) 
                         onClick={onRestart}
                         className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-transform transform hover:scale-105"
                     >
-                        Try Again
+                        Coba Lagi
                     </button>
                 </div>
             </div>

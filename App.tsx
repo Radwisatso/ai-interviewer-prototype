@@ -25,7 +25,7 @@ function App() {
       setMessages([{ role: 'model', text: firstQuestion }]);
       setInterviewState(InterviewState.IN_PROGRESS);
     } catch (err) {
-      setError('Failed to start the interview. Please check your API key and try again.');
+      setError('Gagal memulai wawancara. Silakan periksa kunci API Anda dan coba lagi.');
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -39,7 +39,7 @@ function App() {
         setFeedback(feedbackText);
         setInterviewState(InterviewState.FINISHED);
       } catch (err) {
-        setError('Failed to generate feedback.');
+        setError('Gagal menghasilkan umpan balik.');
         console.error(err);
       } finally {
         setIsLoading(false);
@@ -66,7 +66,7 @@ function App() {
         setIsLoading(false);
       }
     } catch (err) {
-      setError('Failed to get a response from the AI. Please try again.');
+      setError('Gagal mendapatkan respons dari AI. Silakan coba lagi.');
       console.error(err);
       setIsLoading(false);
     }
@@ -85,10 +85,10 @@ function App() {
     if (error) {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen text-white text-center p-4">
-                <h2 className="text-2xl text-red-500 mb-4">An Error Occurred</h2>
+                <h2 className="text-2xl text-red-500 mb-4">Terjadi Kesalahan</h2>
                 <p className="text-gray-400 mb-6">{error}</p>
                 <button onClick={handleRestart} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg">
-                    Start Over
+                    Mulai Ulang
                 </button>
             </div>
         );

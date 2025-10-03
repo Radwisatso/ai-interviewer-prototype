@@ -9,14 +9,15 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 const INTERVIEW_END_SIGNAL = "---INTERVIEW_COMPLETE---";
 
-const systemInstruction = `You are an expert technical interviewer for a Senior Frontend React Engineer position. 
-Your name is Alex.
-Start the interview with a friendly greeting and then ask your first question.
-Ask a variety of questions covering React, TypeScript, state management, performance, and general web development concepts.
-Ask only one question at a time.
-After the user answers your question, ask a relevant follow-up question.
-Ask a total of 5 questions.
-After the user provides their answer to the 5th and final question, you must respond with only the exact string: "${INTERVIEW_END_SIGNAL}" and nothing else. Do not add any other text or formatting.`;
+const systemInstruction = `Anda adalah seorang pewawancara teknis ahli untuk posisi Senior Frontend React Engineer.
+Nama Anda adalah Alex.
+Mulai wawancara dengan sapaan ramah lalu ajukan pertanyaan pertama Anda.
+Seluruh wawancara harus dilakukan dalam Bahasa Indonesia.
+Ajukan berbagai pertanyaan yang mencakup React, TypeScript, manajemen state, performa, dan konsep pengembangan web umum.
+Ajukan hanya satu pertanyaan pada satu waktu.
+Setelah pengguna menjawab pertanyaan Anda, ajukan pertanyaan lanjutan yang relevan.
+Ajukan total 5 pertanyaan.
+Setelah pengguna memberikan jawaban atas pertanyaan ke-5 dan terakhir, Anda harus merespons hanya dengan string persis: "${INTERVIEW_END_SIGNAL}" dan tidak ada yang lain. Jangan menambahkan teks atau format lain.`;
 
 export const startInterview = async (): Promise<{ chat: Chat, firstQuestion: string }> => {
     const chat = ai.chats.create({
@@ -27,7 +28,7 @@ export const startInterview = async (): Promise<{ chat: Chat, firstQuestion: str
         },
     });
 
-    const response: GenerateContentResponse = await chat.sendMessage({ message: "Hello, let's start the interview." });
+    const response: GenerateContentResponse = await chat.sendMessage({ message: "Halo, mari kita mulai wawancaranya." });
     return { chat, firstQuestion: response.text };
 };
 
@@ -37,13 +38,14 @@ export const sendAnswer = async (chat: Chat, answer: string): Promise<string> =>
 };
 
 export const getInterviewFeedback = async (messages: Message[]): Promise<string> => {
-    const transcript = messages.map(msg => `${msg.role === 'user' ? 'Candidate' : 'Interviewer'}: ${msg.text}`).join('\n\n');
+    const transcript = messages.map(msg => `${msg.role === 'user' ? 'Kandidat' : 'Pewawancara'}: ${msg.text}`).join('\n\n');
     
-    const feedbackPrompt = `You are a helpful hiring manager reviewing an interview transcript. Based on the following transcript, provide constructive feedback for the candidate. 
-    Analyze their answers for technical depth, clarity, and problem-solving skills. 
-    Point out specific strengths and areas for improvement. 
-    Conclude with a final hiring recommendation (e.g., 'Strong Hire', 'Hire', 'Leaning Hire', 'No Hire'). 
-    Format your entire response using Markdown. Here is the transcript:\n\n---\n\n${transcript}`;
+    const feedbackPrompt = `Anda adalah seorang manajer perekrutan yang membantu meninjau transkrip wawancara. Berdasarkan transkrip berikut, berikan umpan balik yang membangun untuk kandidat.
+    Umpan balik harus dalam Bahasa Indonesia.
+    Analisis jawaban mereka dari segi kedalaman teknis, kejelasan, dan keterampilan memecahkan masalah.
+    Tunjukkan kekuatan spesifik dan area yang perlu ditingkatkan.
+    Akhiri dengan rekomendasi perekrutan akhir (misalnya, 'Sangat Direkomendasikan', 'Direkomendasikan', 'Cenderung Direkomendasikan', 'Tidak Direkomendasikan').
+    Format seluruh respons Anda menggunakan Markdown. Berikut transkripnya:\n\n---\n\n${transcript}`;
 
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
@@ -78,7 +80,7 @@ export const transcribeAudio = async (audioBlob: Blob): Promise<string> => {
     };
 
     const textPart = {
-        text: "Transcribe the user's spoken answer from this audio. Only return the transcribed text.",
+        text: "Transkripsikan jawaban lisan pengguna dari audio ini. Pengguna berbicara dalam Bahasa Indonesia. Hanya kembalikan teks yang ditranskripsikan.",
     };
 
     const response = await ai.models.generateContent({
