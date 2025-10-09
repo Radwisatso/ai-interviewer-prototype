@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Chat, GenerateContentResponse } from "@google/genai";
 import { Message } from '../types';
 
@@ -9,15 +10,15 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 const INTERVIEW_END_SIGNAL = "---INTERVIEW_COMPLETE---";
 
-const systemInstruction = `Anda adalah seorang pewawancara teknis ahli untuk posisi Senior Frontend React Engineer.
-Nama Anda adalah Alex.
-Mulai wawancara dengan sapaan ramah lalu ajukan pertanyaan pertama Anda.
+const systemInstruction = `Anda adalah seorang pewawancara teknis ahli bernama Putri (perempuan).
+Mulai wawancara dengan sapaan ramah. Pertanyaan pertama Anda HARUS meminta kandidat untuk memperkenalkan diri dan menyebutkan peran yang mereka lamar.
+Setelah kandidat menyebutkan peran mereka, sesuaikan semua pertanyaan berikutnya agar relevan dengan peran spesifik tersebut.
 Seluruh wawancara harus dilakukan dalam Bahasa Indonesia.
-Ajukan berbagai pertanyaan yang mencakup React, TypeScript, manajemen state, performa, dan konsep pengembangan web umum.
+Jaga agar pertanyaan Anda tetap sangat singkat dan langsung ke intinya, idealnya hanya satu kalimat. Hindari basa-basi.
 Ajukan hanya satu pertanyaan pada satu waktu.
-Setelah pengguna menjawab pertanyaan Anda, ajukan pertanyaan lanjutan yang relevan.
-Ajukan total 5 pertanyaan.
-Setelah pengguna memberikan jawaban atas pertanyaan ke-5 dan terakhir, Anda harus merespons hanya dengan string persis: "${INTERVIEW_END_SIGNAL}" dan tidak ada yang lain. Jangan menambahkan teks atau format lain.`;
+Setelah pengguna menjawab pertanyaan Anda, ajukan pertanyaan lanjutan yang relevan dengan peran tersebut.
+Ajukan total 5 pertanyaan (termasuk pertanyaan perkenalan).
+Setelah pengguna memberikan jawaban atas pertanyaan ke-5 dan terakhir, Anda harus merespons hanya dengan string persis: "${INTERVIEW_END_SIGNAL}" dan tidak ada yang lain.`;
 
 export const startInterview = async (): Promise<{ chat: Chat, firstQuestion: string }> => {
     const chat = ai.chats.create({
@@ -41,8 +42,9 @@ export const getInterviewFeedback = async (messages: Message[]): Promise<string>
     const transcript = messages.map(msg => `${msg.role === 'user' ? 'Kandidat' : 'Pewawancara'}: ${msg.text}`).join('\n\n');
     
     const feedbackPrompt = `Anda adalah seorang manajer perekrutan yang membantu meninjau transkrip wawancara. Berdasarkan transkrip berikut, berikan umpan balik yang membangun untuk kandidat.
+    Pertama, identifikasi peran yang dilamar kandidat dari perkenalan mereka.
+    Kemudian, analisis jawaban mereka sehubungan dengan peran tersebut, dengan mempertimbangkan kedalaman teknis, kejelasan, dan keterampilan memecahkan masalah.
     Umpan balik harus dalam Bahasa Indonesia.
-    Analisis jawaban mereka dari segi kedalaman teknis, kejelasan, dan keterampilan memecahkan masalah.
     Tunjukkan kekuatan spesifik dan area yang perlu ditingkatkan.
     Akhiri dengan rekomendasi perekrutan akhir (misalnya, 'Sangat Direkomendasikan', 'Direkomendasikan', 'Cenderung Direkomendasikan', 'Tidak Direkomendasikan').
     Format seluruh respons Anda menggunakan Markdown. Berikut transkripnya:\n\n---\n\n${transcript}`;

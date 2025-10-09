@@ -46,6 +46,23 @@ function App() {
       }
   }, []);
 
+  const handleTimeUp = useCallback(async () => {
+    // Prevent multiple calls if feedback is already being generated or interview ended
+    if (isLoading || interviewState !== InterviewState.IN_PROGRESS) return;
+    
+    console.log("Waktu habis, menghasilkan umpan balik.");
+    await handleGetFeedback(messages);
+  
+  }, [messages, handleGetFeedback, isLoading, interviewState]);
+
+  const handleEndInterview = useCallback(async () => {
+    if (isLoading || interviewState !== InterviewState.IN_PROGRESS) return;
+    
+    console.log("Wawancara diakhiri oleh pengguna, menghasilkan umpan balik.");
+    await handleGetFeedback(messages);
+  
+  }, [messages, handleGetFeedback, isLoading, interviewState]);
+
   const handleSendAnswer = useCallback(async (answer: string) => {
     if (!chatSession) return;
     
@@ -98,9 +115,9 @@ function App() {
       case InterviewState.NOT_STARTED:
         return <WelcomeScreen onStart={handleStartInterview} isLoading={isLoading} />;
       case InterviewState.IN_PROGRESS:
-        return <InterviewScreen messages={messages} isLoading={isLoading} onSendAnswer={handleSendAnswer} />;
+        return <InterviewScreen messages={messages} isLoading={isLoading} onSendAnswer={handleSendAnswer} onTimeUp={handleTimeUp} onEndInterview={handleEndInterview} />;
       case InterviewState.FINISHED:
-        return <FeedbackScreen feedback={feedback} onRestart={handleRestart} />;
+        return <FeedbackScreen feedback={feedback} onRestart={handleRestart} messages={messages} />;
       default:
         return null;
     }

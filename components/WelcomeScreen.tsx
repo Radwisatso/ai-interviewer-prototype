@@ -1,3 +1,4 @@
+
 import React from 'react';
 import RobotIcon from './icons/RobotIcon';
 
@@ -15,8 +16,8 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStart, isLoading }) => 
         </div>
         <h1 className="text-4xl md:text-5xl font-bold mb-4">Pewawancara AI</h1>
         <p className="text-lg text-gray-400 mb-8">
-          Selamat datang! Anda akan memulai wawancara teknis untuk peran Senior Frontend React Engineer.
-          AI akan mengajukan 5 pertanyaan. Lakukan yang terbaik untuk memberikan jawaban yang jelas dan ringkas.
+          Selamat datang! Anda akan memulai wawancara teknis.
+          AI akan meminta Anda untuk memperkenalkan diri dan menyebutkan peran yang Anda inginkan, lalu mengajukan 5 pertanyaan yang disesuaikan. Lakukan yang terbaik!
         </p>
         <button
           onClick={onStart}

@@ -1,6 +1,6 @@
 {
   "name": "AI Interviewer",
-  "description": "An interactive AI-powered interviewer to practice your skills. The AI will ask you a series of questions for a Senior Frontend React Engineer role and provide feedback at the end.",
+  "description": "An interactive AI-powered interviewer to practice your skills for any technical role. Introduce yourself and your desired role, and the AI will tailor its questions accordingly.",
   "requestFramePermissions": [
     "microphone",
     "camera"

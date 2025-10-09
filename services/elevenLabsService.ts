@@ -1,7 +1,7 @@
 // WARNING: It is not recommended to hardcode API keys in production applications.
 // This key has been added for convenience in this development environment.
 // The best practice is to use environment variables or a secrets manager.
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
+const ELEVENLABS_API_KEY =  "606ab0b184d132fe8256c5530ff9fbbfbb6e080263b5e23249e18fd73785f6b9" //process.env.ELEVENLABS_API_KEY;
 
 
 if (!ELEVENLABS_API_KEY) {
@@ -49,7 +49,7 @@ export const streamAudioFromText = async (text: string): Promise<void> => {
     };
     const body = JSON.stringify({
         text: text,
-        model_id: "eleven_multilingual_v2",
+        model_id: "eleven_flash_v2_5",
         voice_settings: {
             stability: 0.5,
             similarity_boost: 0.75,

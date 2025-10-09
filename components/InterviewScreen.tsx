@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Message } from '../types';
 import { transcribeAudio } from '../services/geminiService';
@@ -16,9 +17,11 @@ interface InterviewScreenProps {
   messages: Message[];
   isLoading: boolean;
   onSendAnswer: (answer: string) => void;
+  onTimeUp: () => void;
+  onEndInterview: () => void;
 }
 
-const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, onSendAnswer }) => {
+const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, onSendAnswer, onTimeUp, onEndInterview }) => {
   const [inputValue, setInputValue] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -26,6 +29,7 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
   const [isTtsEnabled, setIsTtsEnabled] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(15 * 60); // 15 minutes in seconds
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -33,6 +37,21 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  // Timer effect
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      stopAudioPlayback(); // Stop any TTS when time is up
+      onTimeUp();
+      return;
+    }
+
+    const timerId = setInterval(() => {
+      setTimeLeft(prevTime => (prevTime > 0 ? prevTime - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(timerId);
+  }, [timeLeft, onTimeUp]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -51,11 +70,9 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
   }, [inputValue]);
 
   useEffect(() => {
-    if (isTtsEnabled) {
-      const lastMessage = messages[messages.length - 1];
-      if (lastMessage && lastMessage.role === 'model' && !isLoading) {
-        streamAudioFromText(lastMessage.text);
-      }
+    const lastMessage = messages[messages.length - 1];
+    if (isTtsEnabled && timeLeft > 0 && lastMessage?.role === 'model' && !isLoading) {
+      streamAudioFromText(lastMessage.text);
     }
     // Cleanup on component unmount
     return () => {
@@ -184,12 +201,37 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
     }
   }, [isRecording, onSendAnswer]);
   
-  const isInputDisabled = isLoading || isRecording || isTranscribing;
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+  };
+
+  const handleEndInterviewClick = () => {
+    stopAudioPlayback();
+    onEndInterview();
+  };
+
+  const isTimeUp = timeLeft <= 0;
+  const isInputDisabled = isLoading || isRecording || isTranscribing || isTimeUp;
 
   return (
     <div className="flex flex-col h-screen bg-gray-900 text-white">
-      <header className="flex-shrink-0 bg-gray-800 p-4 shadow-md z-10">
-        <h1 className="text-xl font-bold text-center">Wawancara Senior Frontend Engineer</h1>
+      <header className="flex-shrink-0 bg-gray-800 p-4 shadow-md z-10 flex justify-between items-center">
+        <h1 className="text-xl font-bold">Wawancara Teknis</h1>
+        <div className="flex items-center gap-4">
+            <div className={`text-xl font-mono font-bold px-3 py-1 rounded-md ${timeLeft < 60 ? 'text-red-400 bg-red-900/50 animate-pulse' : 'text-white bg-gray-700'}`}>
+                {formatTime(timeLeft)}
+            </div>
+            <button
+                onClick={handleEndInterviewClick}
+                disabled={isInputDisabled}
+                className="bg-red-600 hover:bg-red-700 disabled:bg-red-800 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded-lg text-sm transition-colors"
+                aria-label="Akhiri wawancara dan lihat umpan balik"
+            >
+                Akhiri Wawancara
+            </button>
+        </div>
       </header>
 
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-6 relative">
@@ -232,7 +274,7 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
                   handleSubmit(e);
                 }
               }}
-              placeholder={isRecording ? "Merekam..." : "Ketik jawaban Anda atau gunakan mikrofon..."}
+              placeholder={isRecording ? "Merekam..." : isTimeUp ? "Waktu habis." : "Ketik jawaban Anda atau gunakan mikrofon..."}
               disabled={isInputDisabled}
               className="flex-1 p-3 bg-gray-700 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50 max-h-40 overflow-y-auto"
               rows={1}
@@ -241,7 +283,8 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
                 type="button"
                 onClick={handleToggleTts}
                 aria-label={isTtsEnabled ? 'Nonaktifkan suara AI' : 'Aktifkan suara AI'}
-                className="p-3 rounded-full bg-gray-600 hover:bg-gray-500 transition-colors self-center flex-shrink-0"
+                className="p-3 rounded-full bg-gray-600 hover:bg-gray-500 transition-colors self-center flex-shrink-0 disabled:bg-gray-600/50 disabled:cursor-not-allowed"
+                disabled={isInputDisabled}
             >
                 {isTtsEnabled ? <SpeakerOnIcon className="w-6 h-6 text-white" /> : <SpeakerOffIcon className="w-6 h-6 text-white" />}
             </button>
@@ -249,14 +292,15 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
                 type="button"
                 onClick={handleToggleCamera}
                 aria-label={isCameraOn ? 'Matikan kamera' : 'Nyalakan kamera'}
-                className="p-3 rounded-full bg-gray-600 hover:bg-gray-500 transition-colors self-center flex-shrink-0"
+                className="p-3 rounded-full bg-gray-600 hover:bg-gray-500 transition-colors self-center flex-shrink-0 disabled:bg-gray-600/50 disabled:cursor-not-allowed"
+                disabled={isInputDisabled}
             >
                 {isCameraOn ? <CameraIcon className="w-6 h-6 text-white" /> : <CameraOffIcon className="w-6 h-6 text-white" />}
             </button>
              <button
               type="button"
               onClick={handleToggleRecording}
-              disabled={isLoading || isTranscribing}
+              disabled={isLoading || isTranscribing || isTimeUp}
               aria-label={isRecording ? 'Hentikan rekaman' : 'Mulai merekam'}
               className={`p-3 rounded-full transition-colors self-center flex-shrink-0 ${
                 isRecording 
@@ -277,9 +321,9 @@ const InterviewScreen: React.FC<InterviewScreenProps> = ({ messages, isLoading, 
               </svg>
             </button>
           </form>
-          {(isTranscribing || audioError || cameraError) && (
-            <p className={`text-center text-sm mt-2 ${audioError || cameraError ? 'text-red-400' : 'text-gray-400'}`}>
-                {isTranscribing ? 'Mentranskripsi jawaban Anda...' : (audioError || cameraError)}
+          {(isTranscribing || audioError || cameraError || isTimeUp) && (
+            <p className={`text-center text-sm mt-2 ${audioError || cameraError ? 'text-red-400' : isTimeUp ? 'text-yellow-400 font-semibold' : 'text-gray-400'}`}>
+                {isTimeUp ? 'Waktu habis! Menghasilkan umpan balik...' : isTranscribing ? 'Mentranskripsi jawaban Anda...' : (audioError || cameraError)}
             </p>
           )}
         </div>
